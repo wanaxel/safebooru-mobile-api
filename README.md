@@ -39,3 +39,7 @@ git clone https://github.com/wanaxel/safebooru-mobile-api.git
 5. Click Enable and done
 
 # 🖼️ Showcase
+<img width="444" height="948" alt="image" src="https://github.com/user-attachments/assets/8ad11021-d2f5-4250-81f2-7f5b2dac9671" />
+<img width="449" height="944" alt="image" src="https://github.com/user-attachments/assets/faf726a6-0b83-4eb2-b11f-22cd6283338a" />
+
+
