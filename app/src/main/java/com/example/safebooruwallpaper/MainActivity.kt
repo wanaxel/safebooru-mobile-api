@@ -1,26 +1,34 @@
 package com.example.safebooruwallpaper
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.DownloadManager
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.*
+import android.widget.Button
+import android.widget.EditText
+import android.widget.ImageButton
+import android.widget.ImageView
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.google.firebase.database.FirebaseDatabase
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import java.net.URL
 import java.net.URLEncoder
@@ -80,6 +88,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    @SuppressLint("NotifyDataSetChanged")
     private fun searchImages(query: String) {
         progressBar.visibility = View.VISIBLE
 
@@ -97,8 +106,13 @@ class MainActivity : AppCompatActivity() {
                     val image = obj.getString("image")
                     val imageUrl = "https://safebooru.org/images/$directory/$image"
                     val sampleUrl = "https://safebooru.org/samples/$directory/sample_$image"
+                    val previewUrl = if (obj.has("preview_url") && !obj.isNull("preview_url")) {
+                        obj.getString("preview_url")
+                    } else {
+                        "https://safebooru.org/thumbnails/$directory/thumbnail_$image"
+                    }
+                    newImages.add(WallpaperImage(imageUrl, previewUrl, sampleUrl))
 
-                    newImages.add(WallpaperImage(imageUrl, sampleUrl))
                 }
 
                 withContext(Dispatchers.Main) {
@@ -130,13 +144,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val request = DownloadManager.Request(Uri.parse(image.fullUrl))
+        val request = DownloadManager.Request(image.fullUrl.toUri())
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "wallpaper_${System.currentTimeMillis()}.jpg")
-        (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+        (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
         Toast.makeText(this, "Downloading...", Toast.LENGTH_SHORT).show()
     }
 
+    @SuppressLint("SetTextI18n")
     private fun toggleTheme() {
         val mode = if (AppCompatDelegate.getDefaultNightMode() == AppCompatDelegate.MODE_NIGHT_YES) {
             themeToggle.text = "Dark Mode"
@@ -151,7 +166,8 @@ class MainActivity : AppCompatActivity() {
 
 data class WallpaperImage(
     val fullUrl: String = "",
-    val thumbnailUrl: String = ""
+    val thumbnailUrl: String = "",
+    val fallbackUrl: String = ""
 )
 
 class WallpaperAdapter(
@@ -178,6 +194,12 @@ class WallpaperAdapter(
         Glide.with(holder.imageView.context)
             .load(image.thumbnailUrl)
             .placeholder(android.R.drawable.ic_menu_gallery)
+            .error(
+                Glide.with(holder.imageView.context)
+                    .load(image.fallbackUrl)
+                    .placeholder(android.R.drawable.ic_menu_gallery)
+                    .error(android.R.drawable.ic_menu_report_image)
+            )
             .into(holder.imageView)
 
         holder.downloadButton.setOnClickListener { onDownload(image) }

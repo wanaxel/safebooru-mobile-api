@@ -16,7 +16,7 @@
             android:layout_width="match_parent"
             android:layout_height="200dp"
             android:scaleType="centerCrop"
-            android:contentDescription="Wallpaper" />
+            android:contentDescription="@string/wallpaperloved" />
 
         <ImageButton
             android:id="@+id/deleteButton"
@@ -27,7 +27,7 @@
             android:layout_margin="8dp"
             android:background="@android:drawable/btn_default"
             android:src="@android:drawable/ic_menu_delete"
-            android:contentDescription="Delete"
+            android:contentDescription="@string/delete"
             android:alpha="0.8" />
 
         <ImageButton
@@ -39,7 +39,7 @@
             android:layout_margin="8dp"
             android:background="@android:drawable/btn_default"
             android:src="@android:drawable/stat_sys_download"
-            android:contentDescription="Download"
+            android:contentDescription="@string/downloadLoved"
             android:alpha="0.8" />
 
     </RelativeLayout>

@@ -1,8 +1,7 @@
 package com.example.safebooruwallpaper
 
+import android.annotation.SuppressLint
 import android.app.DownloadManager
-import android.content.Context
-import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.view.View
@@ -10,10 +9,14 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.google.firebase.database.*
+import com.google.firebase.database.DataSnapshot
+import com.google.firebase.database.DatabaseError
+import com.google.firebase.database.FirebaseDatabase
+import com.google.firebase.database.ValueEventListener
 
 class LovedActivity : AppCompatActivity() {
     private lateinit var recyclerView: RecyclerView
@@ -43,6 +46,7 @@ class LovedActivity : AppCompatActivity() {
 
     private fun loadLovedImages() {
         database.addValueEventListener(object : ValueEventListener {
+            @SuppressLint("NotifyDataSetChanged")
             override fun onDataChange(snapshot: DataSnapshot) {
                 lovedImages.clear()
                 for (child in snapshot.children) {
@@ -66,10 +70,10 @@ class LovedActivity : AppCompatActivity() {
     }
 
     private fun downloadImage(image: WallpaperImage) {
-        val request = DownloadManager.Request(Uri.parse(image.fullUrl))
+        val request = DownloadManager.Request(image.fullUrl.toUri())
         request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
         request.setDestinationInExternalPublicDir(Environment.DIRECTORY_PICTURES, "wallpaper_${System.currentTimeMillis()}.jpg")
-        (getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+        (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
         Toast.makeText(this, "Downloading...", Toast.LENGTH_SHORT).show()
     }
 

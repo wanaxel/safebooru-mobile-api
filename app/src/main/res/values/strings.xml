@@ -1,3 +1,13 @@
 <resources>
     <string name="app_name">Safebooru Wallpaper</string>
+    <string name="search">Search</string>
+    <string name="search_wallpapers">Search wallpapers...</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="download">Download</string>
+    <string name="wallpaper">Wallpaper</string>
+    <string name="love">Love</string>
+    <string name="wallpaperloved">Wallpaper</string>
+    <string name="delete">Delete</string>
+    <string name="downloadLoved">Download</string>
+    <string name="loved">Loved</string>
 </resources>

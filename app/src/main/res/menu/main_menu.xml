@@ -5,7 +5,7 @@
     <item
         android:id="@+id/loved_menu"
         android:icon="@android:drawable/btn_star_big_on"
-        android:title="Loved"
+        android:title="@string/loved"
         app:showAsAction="always" />
 
 </menu>
